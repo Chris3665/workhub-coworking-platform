@@ -5,7 +5,10 @@ import pkg from '@prisma/client';
 
 const { PrismaClient } = pkg;
 
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: '-c TimeZone=UTC'
+});
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
