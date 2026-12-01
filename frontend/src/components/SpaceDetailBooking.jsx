@@ -115,7 +115,7 @@ export default function SpaceDetailBooking({ space, user, onBack, onRequireLogin
             style={{ width: '100%', height: '260px', objectFit: 'cover' }}
           />
           <div style={{ padding: '1.5rem' }}>
-            <h1 style={{ margin: '0 0 0.5rem 0', fontSize: '1.5rem' }}>{space.name}</h1>
+            <h1 style={{ margin: '0 0 0.5rem 0', fontSize: '1.5rem', color: '#0f172a' }}>{space.name}</h1>
             <p style={{ color: '#64748b', margin: '0 0 1rem 0' }}>📍 {space.address}</p>
             <p style={{ lineHeight: 1.6, margin: '0 0 1.25rem 0' }}>{space.description}</p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -134,7 +134,7 @@ export default function SpaceDetailBooking({ space, user, onBack, onRequireLogin
           onSubmit={handleConfirm}
           style={{ background: '#fff', padding: '1.5rem', borderRadius: '12px', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0' }}
         >
-          <h2 style={{ margin: '0 0 1rem 0', fontSize: '1.25rem' }}>Reservar este espacio</h2>
+          <h2 style={{ margin: '0 0 1rem 0', fontSize: '1.25rem', color: '#0f172a' }}>Reservar este espacio</h2>
 
           <div style={{ marginBottom: '1rem' }}>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem', color: '#334155' }}>
