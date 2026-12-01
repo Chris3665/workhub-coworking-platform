@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import api from './api/axios';
+import SpaceDetailBooking from './components/SpaceDetailBooking';
 
 export default function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')) || null);
-  const [view, setView] = useState('catalog'); // 'catalog' | 'login' | 'register'
+  const [view, setView] = useState('catalog'); // 'catalog' | 'login' | 'register' | 'detail'
+  const [selectedSpace, setSelectedSpace] = useState(null);
   const [spaces, setSpaces] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [authForm, setAuthForm] = useState({ fullName: '', email: '', password: '', roleName: 'CLIENT' });
@@ -32,9 +34,9 @@ export default function App() {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
       setUser(data.user);
-      setView('catalog');
+      setView(selectedSpace ? 'detail' : 'catalog');
     } catch (err) {
-      setError(err.response?.data?.message || 'Error en autenticación');
+      setError(err.response?.data?.message || err.response?.data?.error || 'Error en autenticación');
     }
   };
 
@@ -44,11 +46,21 @@ export default function App() {
     setUser(null);
   };
 
+  const handleOpenDetail = (space) => {
+    setSelectedSpace(space);
+    setView('detail');
+  };
+
+  const handleGoCatalog = () => {
+    setSelectedSpace(null);
+    setView('catalog');
+  };
+
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', background: '#f8fafc', minHeight: '100vh', color: '#0f172a' }}>
       {/* Navbar */}
       <header style={{ background: '#0f172a', color: '#fff', padding: '1rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0, cursor: 'pointer' }} onClick={() => setView('catalog')}>🏢 WorkHub Coworking</h2>
+        <h2 style={{ margin: 0, cursor: 'pointer' }} onClick={handleGoCatalog}>🏢 WorkHub Coworking</h2>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           {user ? (
             <>
@@ -65,7 +77,7 @@ export default function App() {
       </header>
 
       <main style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1rem' }}>
-        {view !== 'catalog' ? (
+        {view === 'login' || view === 'register' ? (
           <form onSubmit={handleAuth} style={{ maxWidth: '400px', margin: '3rem auto', background: '#fff', padding: '2rem', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
             <h3 style={{ marginTop: 0 }}>{view === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}</h3>
             {error && <p style={{ color: '#ef4444', background: '#fee2e2', padding: '0.5rem', borderRadius: '6px' }}>{error}</p>}
@@ -110,13 +122,20 @@ export default function App() {
               {view === 'login' ? 'Entrar' : 'Registrarse'}
             </button>
             <button
-  type="button"
-  onClick={() => setView('catalog')}
-  style={{ width: '100%', padding: '0.6rem', marginTop: '0.75rem', background: 'transparent', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer' }}
->
-  ← Volver al catálogo
-</button>
+              type="button"
+              onClick={handleGoCatalog}
+              style={{ width: '100%', padding: '0.6rem', marginTop: '0.75rem', background: 'transparent', color: '#475569', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer' }}
+            >
+              ← Volver al catálogo
+            </button>
           </form>
+        ) : view === 'detail' && selectedSpace ? (
+          <SpaceDetailBooking
+            space={selectedSpace}
+            user={user}
+            onBack={handleGoCatalog}
+            onRequireLogin={() => setView('login')}
+          />
         ) : (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -127,22 +146,29 @@ export default function App() {
             {/* Grid de tarjetas */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1.5rem' }}>
               {spaces.map((space) => (
-                <div key={space.id} style={{ background: '#fff', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', border: '1px solid #e2e8f0' }}>
+                <div key={space.id} style={{ background: '#fff', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
                   <img
                     src={space.images?.[0]?.url || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80'}
                     alt={space.name}
                     style={{ width: '100%', height: '180px', objectFit: 'cover' }}
                   />
-                  <div style={{ padding: '1rem' }}>
+                  <div style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <h3 style={{ margin: '0 0 0.5rem 0' }}>{space.name}</h3>
                     <p style={{ color: '#64748b', fontSize: '0.9rem', margin: '0 0 0.5rem 0' }}>📍 {space.address}</p>
-                    <p style={{ fontSize: '0.9rem', margin: '0 0 1rem 0' }}>{space.description}</p>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem' }}>
+                    <p style={{ fontSize: '0.9rem', margin: '0 0 1rem 0', flex: 1 }}>{space.description}</p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem', marginBottom: '0.85rem' }}>
                       <span style={{ fontWeight: 'bold', color: '#0f172a' }}>${space.hourlyRate}/hr · ${space.dailyRate}/día</span>
                       <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '0.25rem 0.6rem', borderRadius: '999px', fontSize: '0.8rem' }}>
                         👥 Cap: {space.capacity}
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDetail(space)}
+                      style={{ width: '100%', padding: '0.6rem', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      Ver detalle y reservar
+                    </button>
                   </div>
                 </div>
               ))}
