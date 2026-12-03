@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { getSpaces, createSpace } from './spaces.controller.js';
+import { getSpaces, createSpace, getAmenities } from './spaces.controller.js';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../../middlewares/role.middleware.js';
 import { uploadImages } from '../../middlewares/upload.middleware.js';
 
 const router = Router();
 
+router.get('/amenities', getAmenities);
 // Público: Listar espacios paginados
 router.get('/', getSpaces);
 
