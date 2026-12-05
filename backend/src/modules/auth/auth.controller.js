@@ -2,20 +2,25 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../../config/db.js';
 
+const ALLOWED_PUBLIC_ROLES = ['CLIENT', 'OWNER'];
+
 export const register = async (req, res) => {
   try {
     const { fullName, email, password, phone, roleName = 'CLIENT' } = req.body;
+
+    const normalizedRole = String(roleName || 'CLIENT').toUpperCase();
+    if (!ALLOWED_PUBLIC_ROLES.includes(normalizedRole)) {
+      return res.status(403).json({
+        message: 'No está permitido registrarse públicamente con este rol',
+      });
+    }
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       return res.status(400).json({ message: 'El correo electrónico ya está registrado' });
     }
 
-    const validRoleName = ['CLIENT', 'OWNER', 'ADMIN'].includes(roleName.toUpperCase())
-      ? roleName.toUpperCase()
-      : 'CLIENT';
-
-    const role = await prisma.role.findUnique({ where: { name: validRoleName } });
+    const role = await prisma.role.findUnique({ where: { name: normalizedRole } });
     if (!role) {
       return res.status(400).json({ message: 'Rol no encontrado. Ejecuta el seed primero.' });
     }
