@@ -5,10 +5,11 @@ import path from 'path';
 import authRoutes from './modules/auth/auth.routes.js';
 import spacesRoutes from './modules/spaces/spaces.routes.js';
 import reservationRoutes from './modules/reservations/reservations.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 
 const app = express();
 
-
+app.use('/api/admin', adminRoutes);
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors());
 app.use(express.json());
