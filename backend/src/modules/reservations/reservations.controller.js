@@ -119,3 +119,44 @@ export const getMyReservations = async (req, res) => {
     return res.status(500).json({ error: 'Error al obtener tus reservas' });
   }
 };
+
+export const cancelReservation = async (req, res) => {
+  try {
+    const reservationId = parseInt(req.params.id);
+    if (isNaN(reservationId)) {
+      return res.status(400).json({ error: 'ID de reserva inválido' });
+    }
+
+    const reservation = await prisma.reservation.findUnique({
+      where: { id: reservationId },
+    });
+
+    if (!reservation) {
+      return res.status(404).json({ error: 'Reserva no encontrada' });
+    }
+
+    if (reservation.userId !== req.user.id && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'No tienes permiso para cancelar esta reserva' });
+    }
+
+    if (reservation.status === 'CANCELLED') {
+      return res.status(400).json({ error: 'La reserva ya se encuentra cancelada' });
+    }
+
+    const updated = await prisma.reservation.update({
+      where: { id: reservationId },
+      data: { status: 'CANCELLED' },
+      include: {
+        space: { select: { id: true, name: true, address: true } },
+      },
+    });
+
+    return res.json({
+      message: 'Reserva cancelada y horario liberado exitosamente',
+      reservation: updated,
+    });
+  } catch (error) {
+    console.error('Error cancelando reserva:', error);
+    return res.status(500).json({ error: 'Error interno al cancelar la reserva' });
+  }
+};
