@@ -9,7 +9,7 @@ import adminRoutes from './modules/admin/admin.routes.js';
 
 const app = express();
 
-app.use('/api/admin', adminRoutes);
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors());
 app.use(express.json());
@@ -23,5 +23,6 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/spaces', spacesRoutes);
 app.use('/api/reservations', reservationRoutes);
+app.use('/api/admin', adminRoutes);
 
 export default app;
